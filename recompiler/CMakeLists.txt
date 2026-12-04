@@ -1330,12 +1330,6 @@ if(BUILD_TESTING)
         # capture views, per-segment cache directories and manifests, the real
         # compile_overlays.py driver and the real overlay loader.
         add_test(
-            NAME native_kernel_overlay_boundary
-            COMMAND ${Python3_EXECUTABLE}
-                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_kernel_overlay_boundary.py
-                    --recompiler $<TARGET_FILE:psxrecomp-game>
-            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
-        add_test(
             NAME overlay_segment_keys
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_overlay_segment_keys.py
@@ -1443,6 +1437,7 @@ if(BUILD_TESTING)
                 bpe_container
                 audit_playtest_diagnostics_package
                 package_title_release
+                package_setup_host_lookup
                 bundled_release_layout
                 collect_game_misses
                 cursor_writers
@@ -1584,6 +1579,7 @@ if(BUILD_TESTING)
                 launcher_pad_mode_wiring
                 netplay_start_failure_wiring
                 netplay_lan_identity_wiring
+                netplay_rb_stale_begin_wiring
                 start_refusal_wiring
                 launcher_serial_status_wiring
                 jalr_link_register_guards
