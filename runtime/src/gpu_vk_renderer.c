@@ -2503,6 +2503,22 @@ static int acquire_present(VkImage *out_sc, VkCommandBuffer *out_cb,
                            uint32_t *out_idx, uint32_t *out_frame) {
     /* A failed recreation leaves no image-owned handles. Retry before
      * acquiring; frame acquire/fence resources remain separate. */
+    if (s_swapchain) {
+        int window_w = 0, window_h = 0;
+#if defined(PSX_SDL3)
+        SDL_GetWindowSizeInPixels(s_win, &window_w, &window_h);
+#else
+        SDL_Vulkan_GetDrawableSize(s_win, &window_w, &window_h);
+#endif
+        if (window_w > 0 && window_h > 0 &&
+            ((uint32_t)window_w != s_sc_extent.width ||
+             (uint32_t)window_h != s_sc_extent.height)) {
+            p_vkDeviceWaitIdle(s_dev);
+            destroy_swapchain();
+            if (!create_swapchain()) return 0;
+            return 0; /* Acquire a new image on the next frame. */
+        }
+    }
     if (!s_swapchain && !create_swapchain()) return 0;
     uint32_t fr = s_frame_idx % VK_FRAMES;
     p_vkWaitForFences(s_dev, 1, &s_fence[fr], VK_TRUE, UINT64_MAX);
